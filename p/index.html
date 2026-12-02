@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio</title>
+<meta name="description" content="Portafolio de obra">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Portafolio">
+<link rel="icon" href="../icon-192.png">
+<style>
+  :root { --ink:#1d1c1a; --muted:#77736c; --line:#e6e2da; --bg:#fbfaf7; --accent:#8a5a2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.5; }
+  .sans { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header.top { max-width:1180px; margin:0 auto; padding:56px 24px 28px; }
+  header.top h1 { font-weight:normal; font-size:clamp(34px, 6vw, 58px); letter-spacing:.01em; margin:0 0 6px; line-height:1.1; }
+  .meta { color:var(--muted); font-size:14px; letter-spacing:.04em; }
+  .meta a { color:var(--muted); }
+  .bio { max-width:680px; margin:22px 0 0; font-size:17px; white-space:pre-line; }
+  .contact { margin-top:18px; font-size:14px; }
+  .contact a { color:var(--accent); }
+  .langbtn { position:fixed; top:14px; right:14px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:5px 12px; font-size:12px; cursor:pointer; color:var(--muted); z-index:5; }
+  main { max-width:1180px; margin:0 auto; padding:0 24px 70px; }
+  h2.artist { font-weight:normal; font-size:28px; margin:56px 0 4px; border-top:1px solid var(--line); padding-top:28px; }
+  h2.artist a { color:inherit; text-decoration:none; }
+  h2.artist a:hover { color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:34px 26px; margin-top:26px; }
+  .w { cursor:pointer; }
+  .w .img { aspect-ratio: 1 / 1; background:#f0ede6; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .w img { max-width:100%; max-height:100%; object-fit:contain; display:block; transition: transform .35s ease; }
+  .w:hover img { transform: scale(1.02); }
+  .w .cap { margin-top:10px; font-size:15px; }
+  .w .cap .sub { color:var(--muted); font-size:13px; }
+  .sold { display:inline-block; width:8px; height:8px; border-radius:50%; background:#b23b2e; margin-left:6px; vertical-align:middle; }
+  .empty { color:var(--muted); padding:40px 0; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:30px 0 40px; }
+  /* viewer */
+  .lb { position:fixed; inset:0; background:var(--bg); display:none; z-index:10; }
+  .lb.on { display:flex; }
+  .lb .pic { flex:1; display:flex; align-items:center; justify-content:center; padding:40px; min-width:0; }
+  .lb .pic img { max-width:100%; max-height:calc(100vh - 80px); object-fit:contain; box-shadow:0 2px 18px rgba(0,0,0,.08); }
+  .lb .side { width:340px; padding:70px 32px 32px 8px; overflow:auto; }
+  .lb .side h3 { font-weight:normal; font-size:26px; margin:0 0 4px; line-height:1.2; }
+  .lb .side .d { color:var(--muted); font-size:14px; margin-top:12px; }
+  .lb .side .price { margin-top:16px; font-size:18px; }
+  .lb .thumbs { display:flex; gap:6px; margin-top:18px; flex-wrap:wrap; }
+  .lb .thumbs img { width:54px; height:54px; object-fit:cover; cursor:pointer; opacity:.6; }
+  .lb .thumbs img.on { opacity:1; outline:1px solid var(--ink); }
+  .lb .x, .lb .nav { position:absolute; background:none; border:none; font-size:30px; color:var(--muted); cursor:pointer; padding:10px 16px; font-family: Arial, sans-serif; }
+  .lb .x { top:6px; right:10px; }
+  .lb .prev { left:4px; top:50%; transform:translateY(-50%); }
+  .lb .next { right:350px; top:50%; transform:translateY(-50%); }
+  @media (max-width: 760px) {
+    header.top { padding:56px 18px 20px; }
+    main { padding:0 18px 60px; }
+    .grid { grid-template-columns:repeat(2, 1fr); gap:22px 14px; }
+    .lb { flex-direction:column; overflow:auto; }
+    .lb .pic { padding:56px 12px 8px; flex:none; }
+    .lb .pic img { max-height:62vh; }
+    .lb .side { width:auto; padding:10px 22px 40px; }
+    .lb .next { right:4px; }
+    .lb .prev, .lb .next { top:34vh; }
+  }
+</style>
+</head>
+<body>
+<button class="langbtn sans" id="lang">English</button>
+<header class="top" id="top"></header>
+<main id="main"><div class="empty sans" id="loading">…</div></main>
+<footer class="sans" id="foot"></footer>
+<div class="lb" id="lb">
+  <button class="x" id="lbX" aria-label="close">✕</button>
+  <button class="nav prev" id="lbPrev" aria-label="previous">‹</button>
+  <div class="pic"><img id="lbImg" alt=""></div>
+  <div class="side" id="lbSide"></div>
+  <button class="nav next" id="lbNext" aria-label="next">›</button>
+</div>
+<script>
+const SUPABASE_URL = 'https://yymlqvpibdkoumlacdch.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_OE2AAP15yal2tjkrLV-etQ_FaPGG8Ip';
+const T = {
+  es: { works:'obras', notfound:'Este portafolio no existe o todavía no está publicado.', noworks:'Todavía no hay obras publicadas.', sold:'Vendida', contact:'Contacto', website:'Sitio web', represented:'Representado/a por', artists:'Artistas', made:'Portafolio hecho con Mira', other:'English', priceask:'Precio a consultar', cm:'cm', in:'in' },
+  en: { works:'works', notfound:'This portfolio doesn’t exist or isn’t published yet.', noworks:'No works published yet.', sold:'Sold', contact:'Contact', website:'Website', represented:'Represented by', artists:'Artists', made:'Portfolio made with Mira', other:'Español', priceask:'Price on request', cm:'cm', in:'in' }
+};
+let lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
+try { const l = localStorage.getItem('mira_p_lang'); if (l) lang = l; } catch (e) {}
+const t = k => T[lang][k];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const img = p => `${SUPABASE_URL}/storage/v1/object/public/photos/${p.split('/').map(encodeURIComponent).join('/')}`;
+const big = p => img(p.replace(/_w\.jpg$/, '.jpg'));
+const q = new URLSearchParams(location.search);
+const kind = q.get('g') ? 'gallery' : 'artist', slug = (q.get('g') || q.get('a') || '').trim();
+let data = null, flat = [], cur = 0, curPhoto = 0;
+
+function sizeTxt(w) {
+  const d = [w.height_cm, w.width_cm, w.depth_cm].filter(x => x != null && x !== '');
+  if (!d.length) return '';
+  const inch = d.map(x => (Number(x) / 2.54).toFixed(1).replace(/\.0$/, ''));
+  return `${d.join(' × ')} cm · ${inch.join(' × ')} in`;
+}
+const money = n => n == null ? '' : 'US$ ' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+function linkify(c) {
+  const s = esc(c);
+  if (/^\S+@\S+\.\S+$/.test(c)) return `<a href="mailto:${s}">${s}</a>`;
+  return s;
+}
+function headerHtml(o, isGallery) {
+  const bits = [o.city && esc(o.city), !isGallery && o.gallery ? `${t('represented')} <a href="?g=${encodeURIComponent(o.gallery.slug)}">${esc(o.gallery.name)}</a>` : ''].filter(Boolean);
+  const web = o.website ? `<a href="${esc(/^https?:/.test(o.website) ? o.website : 'https://' + o.website)}" target="_blank" rel="noopener">${esc(o.website.replace(/^https?:\/\//, ''))}</a>` : '';
+  return `<h1>${esc(o.name)}</h1>
+    ${bits.length ? `<div class="meta sans">${bits.join(' · ')}</div>` : ''}
+    ${o.bio ? `<p class="bio">${esc(o.bio)}</p>` : ''}
+    ${o.contact || web ? `<div class="contact sans">${o.contact ? linkify(o.contact) : ''}${o.contact && web ? ' · ' : ''}${web}</div>` : ''}`;
+}
+function gridHtml(works) {
+  if (!works.length) return `<div class="empty sans">${t('noworks')}</div>`;
+  return `<div class="grid">${works.map(w => {
+    const i = flat.indexOf(w);
+    return `<div class="w" data-i="${i}"><div class="img">${w.photos[0] ? `<img loading="lazy" src="${img(w.photos[0])}" alt="${esc(w.title)}">` : ''}</div>
+      <div class="cap">${esc(w.title)}${w.sold ? `<span class="sold" title="${t('sold')}"></span>` : ''}<div class="sub sans">${[w.year, w.technique].filter(Boolean).map(esc).join(' · ')}</div></div></div>`;
+  }).join('')}</div>`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $('lang').textContent = t('other');
+  $('foot').textContent = t('made');
+  if (!data) { $('top').innerHTML = ''; $('main').innerHTML = `<div class="empty sans">${t('notfound')}</div>`; return; }
+  document.title = data.name;
+  $('top').innerHTML = headerHtml(data, kind === 'gallery');
+  if (kind === 'artist') {
+    flat = data.works;
+    $('main').innerHTML = gridHtml(data.works);
+  } else {
+    flat = data.artists.flatMap(a => a.works.map(w => Object.assign(w, { _artist: a.name })));
+    $('main').innerHTML = data.artists.length ? data.artists.map(a => `<h2 class="artist"><a href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a></h2>
+      ${a.city ? `<div class="meta sans">${esc(a.city)}</div>` : ''}${gridHtml(a.works)}`).join('') : `<div class="empty sans">${t('noworks')}</div>`;
+  }
+}
+function openLb(i) {
+  cur = (i + flat.length) % flat.length; curPhoto = 0;
+  const w = flat[cur];
+  showPhoto();
+  $('lbSide').innerHTML = `<h3>${esc(w.title)}</h3>
+    ${w._artist ? `<div class="sans" style="color:var(--muted)">${esc(w._artist)}</div>` : ''}
+    <div class="d sans">${[w.year, w.technique, w.support].filter(Boolean).map(esc).join('<br>')}</div>
+    <div class="d sans">${esc(sizeTxt(w))}</div>
+    <div class="price sans">${w.sold ? `${t('sold')} <span class="sold"></span>` : (w.price_usd != null ? esc(money(w.price_usd)) : '')}</div>
+    ${w.code ? `<div class="d sans">${esc(w.code)}</div>` : ''}
+    ${w.photos.length > 1 ? `<div class="thumbs">${w.photos.map((p, k) => `<img src="${img(p)}" data-k="${k}" class="${k === 0 ? 'on' : ''}" alt="">`).join('')}</div>` : ''}`;
+  $('lb').classList.add('on'); document.body.style.overflow = 'hidden';
+  const showNav = flat.length > 1; $('lbPrev').style.display = $('lbNext').style.display = showNav ? '' : 'none';
+}
+function showPhoto() {
+  const w = flat[cur], p = w.photos[curPhoto];
+  $('lbImg').src = p ? big(p) : '';
+  $('lbImg').onerror = () => { if (p && $('lbImg').src !== img(p)) $('lbImg').src = img(p); };
+  document.querySelectorAll('#lbSide .thumbs img').forEach(x => x.classList.toggle('on', Number(x.dataset.k) === curPhoto));
+}
+function closeLb() { $('lb').classList.remove('on'); document.body.style.overflow = ''; $('lbImg').src = ''; }
+
+$('main').onclick = e => { const el = e.target.closest('.w'); if (el) openLb(Number(el.dataset.i)); };
+$('lbX').onclick = closeLb;
+$('lbPrev').onclick = () => openLb(cur - 1);
+$('lbNext').onclick = () => openLb(cur + 1);
+$('lbSide').onclick = e => { if (e.target.dataset.k != null) { curPhoto = Number(e.target.dataset.k); showPhoto(); } };
+document.addEventListener('keydown', e => { if (!$('lb').classList.contains('on')) return;
+  if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') openLb(cur - 1); if (e.key === 'ArrowRight') openLb(cur + 1); });
+$('lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; try { localStorage.setItem('mira_p_lang', lang); } catch (e) {} const open = $('lb').classList.contains('on'); render(); if (open) openLb(cur); };
+
+(async () => {
+  try {
+    if (slug) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_portfolio`, { method:'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ kind, slug }) });
+      data = r.ok ? await r.json() : null;
+    }
+  } catch (e) { data = null; }
+  render();
+})();
+</script>
+</body>
+</html>
