@@ -20,6 +20,18 @@
   .bio { max-width:680px; margin:22px 0 0; font-size:17px; white-space:pre-line; }
   .contact { margin-top:18px; font-size:14px; }
   .contact a { color:var(--accent); }
+  nav.tabs { margin-top:26px; display:flex; gap:26px; border-bottom:1px solid var(--line); }
+  nav.tabs a { color:var(--muted); text-decoration:none; font-size:14px; letter-spacing:.06em; text-transform:uppercase; padding:0 0 10px; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav.tabs a.on { color:var(--ink); border-bottom-color:var(--ink); }
+  nav.tabs a:hover { color:var(--ink); }
+  .about { display:grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap:44px; margin-top:34px; align-items:start; }
+  .about.noimg { grid-template-columns: minmax(0, 1fr); max-width:720px; }
+  .about img { width:100%; display:block; }
+  .about .txt { font-size:17px; white-space:pre-line; max-width:680px; }
+  .contactpage { margin-top:34px; font-size:18px; line-height:2; }
+  .contactpage a { color:var(--accent); }
+  .contactpage .lab { color:var(--muted); font-size:13px; letter-spacing:.05em; text-transform:uppercase; margin-top:18px; }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; gap:22px; } nav.tabs { gap:18px; } }
   .langbtn { position:fixed; top:14px; right:14px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:5px 12px; font-size:12px; cursor:pointer; color:var(--muted); z-index:5; }
   main { max-width:1180px; margin:0 auto; padding:0 24px 70px; }
   h2.artist { font-weight:normal; font-size:28px; margin:56px 0 4px; border-top:1px solid var(--line); padding-top:28px; }
@@ -80,8 +92,8 @@
 const SUPABASE_URL = 'https://yymlqvpibdkoumlacdch.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_OE2AAP15yal2tjkrLV-etQ_FaPGG8Ip';
 const T = {
-  es: { works:'obras', notfound:'Este portafolio no existe o todavía no está publicado.', noworks:'Todavía no hay obras publicadas.', sold:'Vendida', contact:'Contacto', website:'Sitio web', represented:'Representado/a por', artists:'Artistas', made:'Portafolio hecho con Mira', other:'English', priceask:'Precio a consultar', cm:'cm', in:'in' },
-  en: { works:'works', notfound:'This portfolio doesn’t exist or isn’t published yet.', noworks:'No works published yet.', sold:'Sold', contact:'Contact', website:'Website', represented:'Represented by', artists:'Artists', made:'Portfolio made with Mira', other:'Español', priceask:'Price on request', cm:'cm', in:'in' }
+  es: { works:'obras', notfound:'Este portafolio no existe o todavía no está publicado.', noworks:'Todavía no hay obras publicadas.', sold:'Vendida', contact:'Contacto', website:'Sitio web', represented:'Representado/a por', artists:'Artistas', made:'Portafolio hecho con Mira', t_works:'Obra', t_about:'Acerca de', t_contact:'Contacto', t_artists:'Artistas', other:'English', priceask:'Precio a consultar', cm:'cm', in:'in' },
+  en: { works:'works', notfound:'This portfolio doesn’t exist or isn’t published yet.', noworks:'No works published yet.', sold:'Sold', contact:'Contact', website:'Website', represented:'Represented by', artists:'Artists', made:'Portfolio made with Mira', t_works:'Works', t_about:'About', t_contact:'Contact', t_artists:'Artists', other:'Español', priceask:'Price on request', cm:'cm', in:'in' }
 };
 let lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
 try { const l = localStorage.getItem('mira_p_lang'); if (l) lang = l; } catch (e) {}
@@ -101,18 +113,37 @@ function sizeTxt(w) {
   return `${d.join(' × ')} cm · ${inch.join(' × ')} in`;
 }
 const money = n => n == null ? '' : 'US$ ' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
-function linkify(c) {
-  const s = esc(c);
+function linkLine(raw) {
+  const c = raw.trim(), s = esc(c);
   if (/^\S+@\S+\.\S+$/.test(c)) return `<a href="mailto:${s}">${s}</a>`;
+  const ig = c.match(/^(?:instagram\s*:?\s*)?@([A-Za-z0-9_.]+)$/i);
+  if (ig) return `<a href="https://instagram.com/${encodeURIComponent(ig[1])}" target="_blank" rel="noopener">${s}</a>`;
+  if (/^(https?:\/\/|www\.)\S+$/i.test(c)) return `<a href="${esc(/^https?:/i.test(c) ? c : 'https://' + c)}" target="_blank" rel="noopener">${esc(c.replace(/^https?:\/\//i, ''))}</a>`;
+  const ph = c.replace(/^(tel|tel\.|teléfono|phone|whatsapp)\s*:?\s*/i, '');
+  if (/^\+?[\d\s().-]{7,}$/.test(ph)) return `<a href="tel:${esc(ph.replace(/[^\d+]/g, ''))}">${s}</a>`;
   return s;
 }
-function headerHtml(o, isGallery) {
+const lines = c => String(c || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+const webLink = w => w ? `<a href="${esc(/^https?:/.test(w) ? w : 'https://' + w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\//, ''))}</a>` : '';
+const hasAbout = o => !!(o.about || o.portrait || o.bio);
+const hasContact = o => !!(lines(o.contact).length || o.website || o.gallery);
+function headerHtml(o, isGallery, view) {
   const bits = [o.city && esc(o.city), !isGallery && o.gallery ? `${t('represented')} <a href="?g=${encodeURIComponent(o.gallery.slug)}">${esc(o.gallery.name)}</a>` : ''].filter(Boolean);
-  const web = o.website ? `<a href="${esc(/^https?:/.test(o.website) ? o.website : 'https://' + o.website)}" target="_blank" rel="noopener">${esc(o.website.replace(/^https?:\/\//, ''))}</a>` : '';
+  const tabs = [['', isGallery ? 't_artists' : 't_works'], hasAbout(o) && ['about', 't_about'], hasContact(o) && ['contact', 't_contact']].filter(Boolean);
   return `<h1>${esc(o.name)}</h1>
     ${bits.length ? `<div class="meta sans">${bits.join(' · ')}</div>` : ''}
-    ${o.bio ? `<p class="bio">${esc(o.bio)}</p>` : ''}
-    ${o.contact || web ? `<div class="contact sans">${o.contact ? linkify(o.contact) : ''}${o.contact && web ? ' · ' : ''}${web}</div>` : ''}`;
+    ${view === '' && o.bio ? `<p class="bio">${esc(o.bio)}</p>` : ''}
+    ${tabs.length > 1 ? `<nav class="tabs sans">${tabs.map(([v, k]) => `<a href="#${v}" class="${v === view ? 'on' : ''}">${t(k)}</a>`).join('')}</nav>` : ''}`;
+}
+function aboutHtml(o) {
+  const txt = o.about || o.bio || '';
+  return `<div class="about${o.portrait ? '' : ' noimg'}">${o.portrait ? `<img src="${img(o.portrait)}" alt="${esc(o.name)}">` : ''}<div class="txt">${esc(txt)}</div></div>`;
+}
+function contactHtml(o) {
+  const ls = lines(o.contact);
+  return `<div class="contactpage sans">${ls.map(l => `<div>${linkLine(l)}</div>`).join('')}
+    ${o.website ? `<div class="lab">${t('website')}</div><div>${webLink(o.website)}</div>` : ''}
+    ${o.gallery ? `<div class="lab">${t('represented')}</div><div><a href="?g=${encodeURIComponent(o.gallery.slug)}">${esc(o.gallery.name)}</a></div>` : ''}</div>`;
 }
 function gridHtml(works) {
   if (!works.length) return `<div class="empty sans">${t('noworks')}</div>`;
@@ -128,7 +159,12 @@ function render() {
   $('foot').textContent = t('made');
   if (!data) { $('top').innerHTML = ''; $('main').innerHTML = `<div class="empty sans">${t('notfound')}</div>`; return; }
   document.title = data.name;
-  $('top').innerHTML = headerHtml(data, kind === 'gallery');
+  let view = location.hash.replace('#', '');
+  if (view === 'about' && !hasAbout(data)) view = ''; if (view === 'contact' && !hasContact(data)) view = '';
+  if (!['about', 'contact'].includes(view)) view = '';
+  $('top').innerHTML = headerHtml(data, kind === 'gallery', view);
+  if (view === 'about') { $('main').innerHTML = aboutHtml(data); return; }
+  if (view === 'contact') { $('main').innerHTML = contactHtml(data); return; }
   if (kind === 'artist') {
     flat = data.works;
     $('main').innerHTML = gridHtml(data.works);
@@ -162,6 +198,7 @@ function closeLb() { $('lb').classList.remove('on'); document.body.style.overflo
 
 $('main').onclick = e => { const el = e.target.closest('.w'); if (el) openLb(Number(el.dataset.i)); };
 $('lbX').onclick = closeLb;
+window.addEventListener('hashchange', () => { closeLb(); render(); window.scrollTo(0, 0); });
 $('lbPrev').onclick = () => openLb(cur - 1);
 $('lbNext').onclick = () => openLb(cur + 1);
 $('lbSide').onclick = e => { if (e.target.dataset.k != null) { curPhoto = Number(e.target.dataset.k); showPhoto(); } };
