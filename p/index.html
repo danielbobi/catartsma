@@ -125,6 +125,8 @@ function linkLine(raw) {
 }
 const lines = c => String(c || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
 const webLink = w => w ? `<a href="${esc(/^https?:/.test(w) ? w : 'https://' + w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\//, ''))}</a>` : '';
+// texts are written in the artist's language (o.lang); *_tr holds the translation into the other one
+const tx = (o, f, l = o.lang || o._lang || 'es') => (l === lang ? o[f] : (o[f + '_tr'] || o[f])) || '';
 const hasAbout = o => !!(o.about || o.portrait || o.bio);
 const hasContact = o => !!(lines(o.contact).length || o.website || o.gallery);
 function headerHtml(o, isGallery, view) {
@@ -132,11 +134,11 @@ function headerHtml(o, isGallery, view) {
   const tabs = [['', isGallery ? 't_artists' : 't_works'], hasAbout(o) && ['about', 't_about'], hasContact(o) && ['contact', 't_contact']].filter(Boolean);
   return `<h1>${esc(o.name)}</h1>
     ${bits.length ? `<div class="meta sans">${bits.join(' · ')}</div>` : ''}
-    ${view === '' && o.bio ? `<p class="bio">${esc(o.bio)}</p>` : ''}
+    ${view === '' && o.bio ? `<p class="bio">${esc(tx(o, 'bio'))}</p>` : ''}
     ${tabs.length > 1 ? `<nav class="tabs sans">${tabs.map(([v, k]) => `<a href="#${v}" class="${v === view ? 'on' : ''}">${t(k)}</a>`).join('')}</nav>` : ''}`;
 }
 function aboutHtml(o) {
-  const txt = o.about || o.bio || '';
+  const txt = o.about ? tx(o, 'about') : tx(o, 'bio');
   return `<div class="about${o.portrait ? '' : ' noimg'}">${o.portrait ? `<img src="${img(o.portrait)}" alt="${esc(o.name)}">` : ''}<div class="txt">${esc(txt)}</div></div>`;
 }
 function contactHtml(o) {
@@ -150,7 +152,7 @@ function gridHtml(works) {
   return `<div class="grid">${works.map(w => {
     const i = flat.indexOf(w);
     return `<div class="w" data-i="${i}"><div class="img">${w.photos[0] ? `<img loading="lazy" src="${img(w.photos[0])}" alt="${esc(w.title)}">` : ''}</div>
-      <div class="cap">${esc(w.title)}${w.sold ? `<span class="sold" title="${t('sold')}"></span>` : ''}<div class="sub sans">${[w.year, w.technique].filter(Boolean).map(esc).join(' · ')}</div></div></div>`;
+      <div class="cap">${esc(w.title)}${w.sold ? `<span class="sold" title="${t('sold')}"></span>` : ''}<div class="sub sans">${[w.year, tx(w, 'technique')].filter(Boolean).map(esc).join(' · ')}</div></div></div>`;
   }).join('')}</div>`;
 }
 function render() {
@@ -166,10 +168,10 @@ function render() {
   if (view === 'about') { $('main').innerHTML = aboutHtml(data); return; }
   if (view === 'contact') { $('main').innerHTML = contactHtml(data); return; }
   if (kind === 'artist') {
-    flat = data.works;
+    flat = data.works.map(w => Object.assign(w, { _lang: data.lang }));
     $('main').innerHTML = gridHtml(data.works);
   } else {
-    flat = data.artists.flatMap(a => a.works.map(w => Object.assign(w, { _artist: a.name })));
+    flat = data.artists.flatMap(a => a.works.map(w => Object.assign(w, { _artist: a.name, _lang: a.lang })));
     $('main').innerHTML = data.artists.length ? data.artists.map(a => `<h2 class="artist"><a href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a></h2>
       ${a.city ? `<div class="meta sans">${esc(a.city)}</div>` : ''}${gridHtml(a.works)}`).join('') : `<div class="empty sans">${t('noworks')}</div>`;
   }
@@ -180,7 +182,7 @@ function openLb(i) {
   showPhoto();
   $('lbSide').innerHTML = `<h3>${esc(w.title)}</h3>
     ${w._artist ? `<div class="sans" style="color:var(--muted)">${esc(w._artist)}</div>` : ''}
-    <div class="d sans">${[w.year, w.technique, w.support].filter(Boolean).map(esc).join('<br>')}</div>
+    <div class="d sans">${[w.year, tx(w, 'technique'), tx(w, 'support')].filter(Boolean).map(esc).join('<br>')}</div>
     <div class="d sans">${esc(sizeTxt(w))}</div>
     <div class="price sans">${w.sold ? `${t('sold')} <span class="sold"></span>` : (w.price_usd != null ? esc(money(w.price_usd)) : '')}</div>
     ${w.code ? `<div class="d sans">${esc(w.code)}</div>` : ''}
