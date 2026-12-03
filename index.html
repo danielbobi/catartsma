@@ -168,6 +168,8 @@
     </div>
     <label data-t="technique"></label><input id="eTech" list="techList"><datalist id="techList"></datalist>
     <label data-t="support"></label><input id="eSupport">
+    <div class="row"><div><label><span data-t="techtr"></span> <span class="muted trTo"></span></label><input id="eTechTr"></div><div><label><span data-t="supptr"></span> <span class="muted trTo"></span></label><input id="eSupportTr"></div></div>
+    <div class="toolbar" style="margin:6px 0 0"><button type="button" id="btnTrWork" data-t="translate"></button><span class="muted" id="trWorkMsg"></span></div>
     <div class="row">
       <div><label data-t="height"></label><input id="eH" type="number" step="0.1" inputmode="decimal"></div>
       <div><label data-t="width"></label><input id="eW" type="number" step="0.1" inputmode="decimal"></div>
@@ -333,7 +335,7 @@ const T = {
     start:'Inicio', end:'Fin', opening:'Inauguración', curator:'Curador(a)', nworks:'Obras', show:'Ver obras', edit:'Editar',
     newwork:'Nueva obra', editwork:'Editar obra', addnew:'+ Nuevo', editing:'Editar',
     allartists:'Todos los artistas', allstatus:'Todos los estados', allplaces:'Todos los lugares', allexh:'Todas las exposiciones', search:'Buscar…',
-    works:'obras', selected:'seleccionadas', none:'—', ownerf:'Propietario', groupshow:'(colectiva)', galleries:'Galerías', gallery:'Galería', about:'Acerca de (texto largo: biografía, declaración, trayectoria)', portrait:'Foto (retrato o logo)', choosephoto:'Elegir foto', removephoto:'Quitar foto', contacthelp:'Una línea por dato: correo, teléfono, Instagram (@usuario), dirección…', nartists:'Artistas', webname:'Nombre para la dirección web (ej. cecilia)', website:'Sitio web', pubcontact:'Contacto público (lo que ven los visitantes)', pubenabled:'Portafolio público activado', portfolio_h:'Portafolio en línea', viewportfolio:'Ver portafolio', inportfolio:'En el portafolio', showinport:'Mostrar en el portafolio', showprice:'Mostrar el precio en el portafolio', setportfolio:'Portafolio', pub_on:'Mostrar en el portafolio', pub_off:'Quitar del portafolio', price_on:'Mostrar precio', price_off:'Ocultar precio', gmembers:'Personas que entran como la galería', gmembershelp:'Ven y manejan todas las obras y clientes de los artistas de la galería. Luego crean su cuenta en la app con ese mismo correo.', ownedworks:'Obras que posee', ownedcopies:'Reproducciones que posee', webhint:'Su portafolio:', saveslugfirst:'Escribe el nombre para la dirección web y activa el portafolio para ver el enlace.', onlyadmin:'(solo un administrador puede cambiarlo)', webprep:'Preparando fotos para el portafolio…', nogallery:'— ninguna —', exprint:'Imprimir de esta exposición', exprintall:'Todas las obras marcadas', onexh:'En exposición', onexhnow:'En exposición ahora', until:'hasta',
+    works:'obras', selected:'seleccionadas', none:'—', ownerf:'Propietario', groupshow:'(colectiva)', galleries:'Galerías', gallery:'Galería', lang_w:'Idioma en que escribe', l_es:'Español', l_en:'English', bio_tr:'Biografía — traducción', about_tr:'Acerca de — traducción', techtr:'Técnica — traducción', supptr:'Soporte — traducción', translate:'Traducir', translating:'Traduciendo…', trfail:'No se pudo traducir ahora; inténtalo más tarde o escríbela a mano.', trhint:'Traducción automática: revísala antes de guardar.', trto:'al', about:'Acerca de (texto largo: biografía, declaración, trayectoria)', portrait:'Foto (retrato o logo)', choosephoto:'Elegir foto', removephoto:'Quitar foto', contacthelp:'Una línea por dato: correo, teléfono, Instagram (@usuario), dirección…', nartists:'Artistas', webname:'Nombre para la dirección web (ej. cecilia)', website:'Sitio web', pubcontact:'Contacto público (lo que ven los visitantes)', pubenabled:'Portafolio público activado', portfolio_h:'Portafolio en línea', viewportfolio:'Ver portafolio', inportfolio:'En el portafolio', showinport:'Mostrar en el portafolio', showprice:'Mostrar el precio en el portafolio', setportfolio:'Portafolio', pub_on:'Mostrar en el portafolio', pub_off:'Quitar del portafolio', price_on:'Mostrar precio', price_off:'Ocultar precio', gmembers:'Personas que entran como la galería', gmembershelp:'Ven y manejan todas las obras y clientes de los artistas de la galería. Luego crean su cuenta en la app con ese mismo correo.', ownedworks:'Obras que posee', ownedcopies:'Reproducciones que posee', webhint:'Su portafolio:', saveslugfirst:'Escribe el nombre para la dirección web y activa el portafolio para ver el enlace.', onlyadmin:'(solo un administrador puede cambiarlo)', webprep:'Preparando fotos para el portafolio…', nogallery:'— ninguna —', exprint:'Imprimir de esta exposición', exprintall:'Todas las obras marcadas', onexh:'En exposición', onexhnow:'En exposición ahora', until:'hasta',
     st_available:'Disponible', st_reserved:'Reservada', st_sold:'Vendida', st_loan:'En préstamo',
     k_studio:'Estudio', k_gallery:'Galería', k_storage:'Bodega', k_venue:'Sede de exposición', k_client:'Casa de cliente', k_other:'Otro',
     h_location:'Lugar', h_owner:'Propietario', h_status:'Estado',
@@ -356,7 +358,7 @@ const T = {
     start:'Start', end:'End', opening:'Opening', curator:'Curator', nworks:'Works', show:'Show works', edit:'Edit',
     newwork:'New work', editwork:'Edit work', addnew:'+ New', editing:'Edit',
     allartists:'All artists', allstatus:'All statuses', allplaces:'All places', allexh:'All exhibitions', search:'Search…',
-    works:'works', selected:'selected', none:'—', ownerf:'Owner', groupshow:'(group show)', galleries:'Galleries', gallery:'Gallery', about:'About (longer text: biography, statement, career)', portrait:'Photo (portrait or logo)', choosephoto:'Choose photo', removephoto:'Remove photo', contacthelp:'One item per line: email, phone, Instagram (@handle), address…', nartists:'Artists', webname:'Name for the web address (e.g. cecilia)', website:'Website', pubcontact:'Public contact (what visitors see)', pubenabled:'Public portfolio turned on', portfolio_h:'Online portfolio', viewportfolio:'View portfolio', inportfolio:'In the portfolio', showinport:'Show in the portfolio', showprice:'Show the price in the portfolio', setportfolio:'Portfolio', pub_on:'Show in portfolio', pub_off:'Remove from portfolio', price_on:'Show price', price_off:'Hide price', gmembers:'People who sign in as the gallery', gmembershelp:'They see and manage all works and clients of the gallery’s artists. Then they create their account in the app with that same email.', ownedworks:'Works they own', ownedcopies:'Prints they own', webhint:'Their portfolio:', saveslugfirst:'Enter the web address name and turn the portfolio on to see the link.', onlyadmin:'(only an administrator can change it)', webprep:'Preparing photos for the portfolio…', nogallery:'— none —', exprint:'Print from this exhibition', exprintall:'All ticked works', onexh:'On exhibit', onexhnow:'On exhibit now', until:'until',
+    works:'works', selected:'selected', none:'—', ownerf:'Owner', groupshow:'(group show)', galleries:'Galleries', gallery:'Gallery', lang_w:'Language they write in', l_es:'Español', l_en:'English', bio_tr:'Bio — translation', about_tr:'About — translation', techtr:'Technique — translation', supptr:'Support — translation', translate:'Translate', translating:'Translating…', trfail:'Couldn’t translate right now; try later or type it by hand.', trhint:'Machine translation: check it before saving.', trto:'to', about:'About (longer text: biography, statement, career)', portrait:'Photo (portrait or logo)', choosephoto:'Choose photo', removephoto:'Remove photo', contacthelp:'One item per line: email, phone, Instagram (@handle), address…', nartists:'Artists', webname:'Name for the web address (e.g. cecilia)', website:'Website', pubcontact:'Public contact (what visitors see)', pubenabled:'Public portfolio turned on', portfolio_h:'Online portfolio', viewportfolio:'View portfolio', inportfolio:'In the portfolio', showinport:'Show in the portfolio', showprice:'Show the price in the portfolio', setportfolio:'Portfolio', pub_on:'Show in portfolio', pub_off:'Remove from portfolio', price_on:'Show price', price_off:'Hide price', gmembers:'People who sign in as the gallery', gmembershelp:'They see and manage all works and clients of the gallery’s artists. Then they create their account in the app with that same email.', ownedworks:'Works they own', ownedcopies:'Prints they own', webhint:'Their portfolio:', saveslugfirst:'Enter the web address name and turn the portfolio on to see the link.', onlyadmin:'(only an administrator can change it)', webprep:'Preparing photos for the portfolio…', nogallery:'— none —', exprint:'Print from this exhibition', exprintall:'All ticked works', onexh:'On exhibit', onexhnow:'On exhibit now', until:'until',
     st_available:'Available', st_reserved:'Reserved', st_sold:'Sold', st_loan:'On loan',
     k_studio:'Studio', k_gallery:'Gallery', k_storage:'Storage', k_venue:'Exhibition venue', k_client:'Client’s home', k_other:'Other',
     h_location:'Place', h_owner:'Owner', h_status:'Status',
@@ -519,6 +521,41 @@ async function ensureWebPhotos(list) {
 }
 const portUrl = (kind, slug) => location.origin + location.pathname.replace(/[^/]*$/, '') + 'p/?' + (kind === 'gallery' ? 'g=' : 'a=') + encodeURIComponent(slug);
 
+// machine translation (free public services); the result is shown for review, never published unchecked
+async function trChunk(q, from, to) {
+  try {
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(q)}`);
+    if (r.ok) { const j = await r.json(); const s = (j[0] || []).map(x => x[0]).join(''); if (s) return s; }
+  } catch (e) {}
+  try {
+    if (q.length <= 480) { const r = await fetch(`https://api.mymemory.translated.net/get?langpair=${from}|${to}&q=${encodeURIComponent(q)}`); const j = await r.json(); if (j.responseStatus === 200) return j.responseData.translatedText; }
+  } catch (e) {}
+  return null;
+}
+async function translateText(text, from, to) {
+  const out = [];
+  for (const part of text.split(/(\n+)/)) {
+    if (!part.trim()) { out.push(part); continue; }
+    const chunks = []; let curc = '';
+    for (const sent of part.match(/[^.!?]+[.!?]*\s*/g) || [part]) { if ((curc + sent).length > 1500 && curc) { chunks.push(curc); curc = ''; } curc += sent; }
+    if (curc) chunks.push(curc);
+    for (const c of chunks) { const r = await trChunk(c, from, to); if (r == null) return null; out.push(r + (/\s$/.test(c) && !/\s$/.test(r) ? ' ' : '')); }
+  }
+  return out.join('').trim();
+}
+const workLang = () => artists.find(a => a.id === artistOf())?.lang || 'es';
+function setTrTo() { const to = workLang() === 'es' ? t('l_en') : t('l_es'); document.querySelectorAll('.trTo').forEach(x => x.textContent = `(${to})`); }
+async function translateWork() {
+  const from = workLang(), to = from === 'es' ? 'en' : 'es';
+  $('btnTrWork').disabled = true; $('trWorkMsg').textContent = t('translating');
+  let ok = true;
+  for (const [src, dst] of [['eTech', 'eTechTr'], ['eSupport', 'eSupportTr']]) {
+    const v = $(src).value.trim(); if (!v) continue;
+    const r = await translateText(v, from, to); if (r) $(dst).value = r; else ok = false;
+  }
+  $('btnTrWork').disabled = false; $('trWorkMsg').textContent = ok ? t('trhint') : t('trfail');
+}
+
 async function loadAll() {
   const [ra, rp, rc, re, rg] = await Promise.all([
     sb.from('artists').select('*').order('name'),
@@ -678,7 +715,7 @@ async function openEdit(w) {
   $('eArtist').value = w ? w.artist_id : (myArtist?.id || $('fArtist').value || artists[0]?.id || '');
   const v = (id, x) => $(id).value = x ?? '';
   v('eTitle', w?.title); v('eYear', w?.year); v('eCode', w?.code); v('eEdition', w?.edition);
-  v('eTech', w?.technique); v('eSupport', w?.support);
+  v('eTech', w?.technique); v('eSupport', w?.support); v('eTechTr', w?.technique_tr); v('eSupportTr', w?.support_tr); $('trWorkMsg').textContent = ''; setTrTo();
   setDim('eH', w?.height_cm); setDim('eW', w?.width_cm); setDim('eD', w?.depth_cm);
   setDim('eFH', w?.framed_height_cm); setDim('eFW', w?.framed_width_cm); setDim('eFD', w?.framed_depth_cm);
   v('eSig', w?.signature); v('ePrice', w?.price_usd); $('eStatus').value = w?.status || 'available';
@@ -756,6 +793,7 @@ async function saveWork(stay = false) {
     owner_client_id: $('eOwner').value || null, sold_date: $('eSold').value || null, sale_price_usd: num($('eSale').value),
     notes: s('eNotes'), hires_url: s('eHires')
   };
+  if ('technique_tr' in (editing || works[0] || { technique_tr: 1 })) { rec.technique_tr = s('eTechTr'); rec.support_tr = s('eSupportTr'); }
   if ('portfolio' in (editing || works[0] || { portfolio: 1 })) { rec.portfolio = $('ePort').checked; rec.portfolio_price = $('ePortPrice').checked; }
   try {
     const r = editing ? await sb.from('works').update(rec).eq('id', editing.id).select().single()
@@ -904,13 +942,13 @@ const ENT = {
     cols:[['name','name'],['email','email'],['city','city']], countBy:c => works.filter(w => w.owner_client_id === c.id).length,
     showWorks:c => { resetFilters(); fOwner = c.id; goWorks(); } },
   artists: { table:'artists', title:'artists', owner:false, adminNew:true,
-    fields:[['name','name','text'],['email','email','email',1],['code_prefix','prefix','text',1],['gallery_id','gallery','gallery',1],['city','city','text'],['phone','phone','text'],['hires_folder','hiresfolder','text'],['bio','bio','textarea'],
-            ['_h','portfolio_h','head'],['public_enabled','pubenabled','bool'],['slug','webname','slug'],['portrait_path','portrait','portrait'],['about','about','longtext'],['public_contact','pubcontact','contact'],['website','website','text']],
+    fields:[['name','name','text'],['email','email','email',1],['code_prefix','prefix','text',1],['gallery_id','gallery','gallery',1],['city','city','text'],['phone','phone','text'],['hires_folder','hiresfolder','text'],['lang','lang_w','langsel'],['bio','bio','textarea'],['bio_tr','bio_tr','trtext','bio'],
+            ['_h','portfolio_h','head'],['public_enabled','pubenabled','bool'],['slug','webname','slug'],['portrait_path','portrait','portrait'],['about','about','longtext'],['about_tr','about_tr','trlong','about'],['public_contact','pubcontact','contact'],['website','website','text']],
     cols:[['name','name'],['email','email'],['code_prefix','prefix'],['city','city']], countBy:a => works.filter(w => w.artist_id === a.id).length,
     showWorks:a => { resetFilters(); $('fArtist').value = a.id; goWorks(); } },
   galleries: { table:'galleries', title:'galleries', owner:false, adminNew:true, countLabel:'nartists',
-    fields:[['name','name','text'],['city','city','text'],['bio','bio','textarea'],
-            ['_h','portfolio_h','head'],['public_enabled','pubenabled','bool'],['slug','webname','slug'],['about','about','longtext'],['public_contact','pubcontact','contact'],['website','website','text']],
+    fields:[['name','name','text'],['city','city','text'],['lang','lang_w','langsel'],['bio','bio','textarea'],['bio_tr','bio_tr','trtext','bio'],
+            ['_h','portfolio_h','head'],['public_enabled','pubenabled','bool'],['slug','webname','slug'],['about','about','longtext'],['about_tr','about_tr','trlong','about'],['public_contact','pubcontact','contact'],['website','website','text']],
     cols:[['name','name'],['city','city']], countBy:g => artists.filter(a => a.gallery_id === g.id).length,
     showWorks:g => { resetFilters(); goWorks(); } }
 };
@@ -972,8 +1010,8 @@ function renderEntForm() {
     const groupOk = E.ownerOptional && (isAdmin || myGalleryIds.length);
     html += `<label${E.ownerOptional ? '' : ' class="req"'}>${t('artist')}</label><select id="f_artist_id">${artists.map(a => opt(a.id, a.name, defA === a.id)).join('')}${groupOk ? opt('', t('groupshow'), defA === '') : ''}</select>`;
   }
-  for (const [col, lab, type, adminOnly] of E.fields) {
-    const v = r[col] ?? '';
+  for (const [col, lab, type, extra] of E.fields) {
+    const adminOnly = extra === 1, v = r[col] ?? (type === 'langsel' ? 'es' : '');
     if (type === 'head') { html += `<h3 style="margin-top:18px">${t(lab)}</h3>`; continue; }
     if (type === 'gallery' && !isAdmin && !v) continue;
     const ro = adminOnly && !isAdmin && entEditing;
@@ -985,6 +1023,9 @@ function renderEntForm() {
       <button type="button" id="pfPick">${t('choosephoto')}</button>${v ? `<button type="button" id="pfDel">${t('removephoto')}</button>` : ''}<span id="pfName" class="muted"></span></div>
       <input type="file" id="pfFile" accept="image/*" class="hidden"><input type="hidden" id="f_${col}" value="${esc(v)}">`;
     else if (type === 'longtext') html += `<textarea id="f_${col}" rows="7">${esc(v)}</textarea>`;
+    else if (type === 'langsel') html += `<select id="f_${col}">${opt('es', t('l_es'), v === 'es')}${opt('en', t('l_en'), v === 'en')}</select>`;
+    else if (type === 'trtext' || type === 'trlong') html += `<textarea id="f_${col}" rows="${type === 'trlong' ? 7 : 2}">${esc(v)}</textarea>
+      <div class="toolbar" style="margin:4px 0 0"><button type="button" data-tr="${col}" data-src="${extra}">${t('translate')}</button><span class="muted" id="trm_${col}"></span></div>`;
     else if (type === 'contact') html += `<textarea id="f_${col}" rows="3" placeholder="${esc(t('contacthelp'))}">${esc(v)}</textarea><div class="muted" style="font-size:12px">${t('contacthelp')}</div>`;
     else if (ro) html += `<input id="f_${col}" value="${esc(v)}" disabled>`;
     else if (type === 'textarea') html += `<textarea id="f_${col}" rows="2">${esc(v)}</textarea>`;
@@ -1019,6 +1060,14 @@ function renderEntForm() {
       printPriceList(exPrintList(), { title: v('title') || 'Mira', venue: v('venue'), city: v('city'), start_date: v('start_date'), end_date: v('end_date') }); };
   }
   if (curEnt === 'galleries' && entEditing) { renderGm(); $('gmAdd').onclick = gmAdd; }
+  $('entForm').querySelectorAll('[data-tr]').forEach(b => b.onclick = async () => {
+    const from = $('f_lang')?.value || 'es', to = from === 'es' ? 'en' : 'es', src = $('f_' + b.dataset.src).value.trim(), m = $('trm_' + b.dataset.tr);
+    if (!src) return;
+    b.disabled = true; m.textContent = t('translating');
+    const out = await translateText(src, from, to);
+    b.disabled = false;
+    if (out) { $('f_' + b.dataset.tr).value = out; m.textContent = t('trhint'); } else m.textContent = t('trfail');
+  });
   if ($('pfPick')) {
     $('pfPick').onclick = () => $('pfFile').click();
     $('pfFile').onchange = () => { const f = $('pfFile').files[0]; $('pfName').textContent = f ? f.name : ''; };
@@ -1044,7 +1093,8 @@ async function gmAdd() {
 }
 async function saveEnt() {
   const E = ENT[curEnt], rec = {};
-  for (const [col, , type, adminOnly] of E.fields) {
+  for (const [col, , type, extra] of E.fields) {
+    const adminOnly = extra === 1;
     if (type === 'head' || !$('f_' + col)) continue;
     if (adminOnly && !isAdmin && entEditing) continue;   // read-only for non-admins
     if (type === 'bool') { rec[col] = $('f_' + col).checked; continue; }
@@ -1415,6 +1465,8 @@ $('entTable').onclick = e => {
   if (e.target.dataset.show) ENT[curEnt].showWorks(rows.find(r => r.id === e.target.dataset.show));
 };
 $('btnEntSave').onclick = saveEnt;
+$('btnTrWork').onclick = translateWork;
+$('eArtist').addEventListener('change', setTrTo);
 $('btnXRun').onclick = runExport;
 $('btnEntNew').onclick = () => { entEditing = null; renderEntForm(); };
 $('btnEntDel').onclick = deleteEnt;
