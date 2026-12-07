@@ -142,6 +142,7 @@
       <button id="btnSelClear" data-t="clearsel"></button>
       <button id="btnCards"></button>
       <button id="btnCoas"></button>
+      <button id="btnLabels"></button>
       <button id="btnList"></button>
     </div>
     <div class="bulk hidden" id="bulkBox">
@@ -224,6 +225,7 @@
       <button id="btnCancel" data-t="cancel"></button>
       <button id="btnOneCard" data-t="card"></button>
       <button id="btnOneCoa" data-t="coa"></button>
+      <button id="btnOneLabel" data-t="label1"></button>
       <button class="danger" id="btnDel" data-t="delete"></button>
     </div>
   </section>
@@ -341,7 +343,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const T = {
   es: { export:'Exportar', exporthead:'Exportar todos los datos', exporthelp:'Descarga un archivo ZIP con todas las obras, ediciones y ejemplares, clientes, lugares, exposiciones e historial (en hojas CSV que abren en Excel o Google Sheets, más una copia completa en JSON) y las fotos. Guárdalo como respaldo propio.', exportphotos:'Incluir fotos', exportrun:'Descargar ZIP', exporting:'Preparando…', exportphotosprog:'Descargando fotos', exportdone:'Listo: archivo descargado.', exportfail:'fotos no se pudieron descargar', email:'Correo', password:'Contraseña', signin:'Entrar', signup:'Crear cuenta', logout:'Salir', artists:'Artistas', import:'Importar',
     works_t:'Obras', mainphoto:'Principal', makemain:'Usar como foto principal (fichas y certificados)',  ap_short:'P/A', venueplace:'Lugar (sede)',  cms:'Centímetros', rateset:'Tipo de cambio: pesos por 1 dólar (vacío = automático)', rateauto:'automático', ratemanual:'fijado a mano', rateclick:'(tocar para cambiar)',  copies:'Ejemplares', gencopies:'Generar ejemplares (1…tiraje + P/A)', copy:'Ejemplar', cst_available:'Disponible', cst_reserved:'Reservado', cst_sold:'Vendido', cst_gift:'Regalo', cst_artist:'Del artista', needsize:'Primero indica el tiraje y guarda la edición.',  hires:'Fotos en alta resolución (enlace o carpeta)', open:'Abrir', hiresfolder:'Carpeta de fotos en alta resolución', hireshint:'Carpeta general del artista: ', prints:'Reproducciones', manageprints:'Ver / editar reproducciones', savefirst:'Guarda la obra primero para agregar reproducciones.', noprints:'Sin reproducciones.', editions:'ediciones', edition1:'edición', pmedium:'Técnica de impresión / soporte', pedition:'Tiraje (ejemplares)', pap:'Pruebas de artista (P/A)', pprinted:'Impresos hasta hoy', psold:'Vendidos', pprinter:'Taller / impresor', pdate:'Fecha de impresión', back:'Volver', available_n:'disponibles', newedition:'Nueva edición', editedition:'Editar edición',  team:'Equipo', admins:'Admins', add:'Agregar', remove:'Quitar', you:'(tú)', owner_t:'(artista)', teamhelp:'Personas que pueden manejar tu cuenta: ven y editan solo tus obras, lugares, clientes y exposiciones. Agrega su correo; luego ellas crean su cuenta en la app con ese mismo correo.', adminshelp:'Los administradores ven y manejan todo, de todos los artistas. Agrega su correo; luego crean su cuenta en la app con ese correo.', takephoto:'Tomar foto', choosephotos:'Elegir fotos', newphoto:'nueva', pickworks:'Obras en esta exposición', pickall:'Todas / ninguna', exhibitions:'Exposiciones', places:'Lugares', clients:'Clientes',
-    new:'+ Nueva obra', selectall:'Seleccionar todo', clearsel:'Quitar selección', printcards:'Fichas', printcoas:'Certificados', pricelist:'Lista de precios',
+    new:'+ Nueva obra', selectall:'Seleccionar todo', clearsel:'Quitar selección', printcards:'Fichas', printlabels:'Etiquetas', label1:'Etiqueta', printcoas:'Certificados', pricelist:'Lista de precios',
     artist:'Artista', title:'Título', year:'Año', code:'Código', technique:'Técnica', support:'Soporte',
     height:'Alto (cm)', width:'Ancho (cm)', depth:'Fondo (cm)', fheight:'Alto con marco (cm)', fwidth:'Ancho con marco (cm)', fdepth:'Fondo con marco (cm)',
     signature:'Firma (dónde / cómo)', price:'Precio (US$)', edition:'Edición', status:'Estado', place:'Lugar actual', consigned:'Fecha de consignación',
@@ -369,7 +371,7 @@ const T = {
     inches:'Pulgadas', unique:'Única' },
   en: { export:'Export', exporthead:'Export all data', exporthelp:'Downloads a ZIP file with all works, print editions and copies, clients, places, exhibitions and history (as CSV sheets that open in Excel or Google Sheets, plus a complete JSON copy) and the photos. Keep it as your own backup.', exportphotos:'Include photos', exportrun:'Download ZIP', exporting:'Preparing…', exportphotosprog:'Downloading photos', exportdone:'Done: file downloaded.', exportfail:'photos could not be downloaded', email:'Email', password:'Password', signin:'Sign in', signup:'Create account', logout:'Sign out', artists:'Artists', import:'Import',
     works_t:'Works', mainphoto:'Main', makemain:'Use as main photo (cards and certificates)',  ap_short:'AP', venueplace:'Place (venue)',  cms:'Centimeters', rateset:'Exchange rate: pesos per 1 dollar (empty = automatic)', rateauto:'automatic', ratemanual:'set by hand', rateclick:'(tap to change)',  copies:'Copies', gencopies:'Create copies (1…edition + AP)', copy:'Copy', cst_available:'Available', cst_reserved:'Reserved', cst_sold:'Sold', cst_gift:'Gift', cst_artist:'Artist’s', needsize:'First enter the edition size and save the edition.',  hires:'High-res photos (link or folder)', open:'Open', hiresfolder:'High-res photos folder', hireshint:'Artist’s general folder: ', prints:'Prints', manageprints:'View / edit prints', savefirst:'Save the work first to add prints.', noprints:'No prints.', editions:'editions', edition1:'edition', pmedium:'Print technique / support', pedition:'Edition size', pap:'Artist’s proofs (AP)', pprinted:'Printed so far', psold:'Sold', pprinter:'Print studio', pdate:'Print date', back:'Back', available_n:'available', newedition:'New edition', editedition:'Edit edition',  team:'Team', admins:'Admins', add:'Add', remove:'Remove', you:'(you)', owner_t:'(artist)', teamhelp:'People who can manage your account: they see and edit only your works, places, clients and exhibitions. Add their email; then they create their account in the app with that same email.', adminshelp:'Admins see and manage everything, for every artist. Add their email; then they create their account in the app with that email.', takephoto:'Take photo', choosephotos:'Choose photos', newphoto:'new', pickworks:'Works in this exhibition', pickall:'All / none', exhibitions:'Exhibitions', places:'Places', clients:'Clients',
-    new:'+ New work', selectall:'Select all', clearsel:'Clear', printcards:'Cards', printcoas:'Certificates', pricelist:'Price list',
+    new:'+ New work', selectall:'Select all', clearsel:'Clear', printcards:'Cards', printlabels:'Wall labels', label1:'Wall label', printcoas:'Certificates', pricelist:'Price list',
     artist:'Artist', title:'Title', year:'Year', code:'Code', technique:'Technique', support:'Support',
     height:'Height (cm)', width:'Width (cm)', depth:'Depth (cm)', fheight:'Framed height (cm)', fwidth:'Framed width (cm)', fdepth:'Framed depth (cm)',
     signature:'Signature (where / how)', price:'Price (US$)', edition:'Edition', status:'Status', place:'Current place', consigned:'Date consigned',
@@ -686,7 +688,7 @@ function renderList() {
   const list = filtered();
   $('count').textContent = `${list.length} ${t('works')}` + (selected.size ? ` · ${selected.size} ${t('selected')}` : '');
   const n = selected.size ? ` (${selected.size})` : '';
-  $('btnCards').textContent = t('printcards') + n; $('btnCoas').textContent = t('printcoas') + n; $('btnList').textContent = t('pricelist') + n;
+  $('btnCards').textContent = t('printcards') + n; $('btnCoas').textContent = t('printcoas') + n; $('btnLabels').textContent = t('printlabels') + n; $('btnList').textContent = t('pricelist') + n;
   $('btnSelClear').classList.toggle('hidden', !selected.size);
   $('bulkBox').classList.toggle('hidden', !selected.size);
   $('bulkHead').textContent = `${selected.size} ${t('selected')}`;
@@ -752,7 +754,7 @@ async function openEdit(w) {
   v('eCons', w?.date_consigned); v('eSold', w?.sold_date); v('eSale', w?.sale_price_usd); v('eNotes', w?.notes);
   $('eFiles').value = ''; $('eCam').value = ''; pending = []; renderPending();
   fillWorkSelects(w);
-  ['btnDel','btnOneCard','btnOneCoa'].forEach(b => $(b).classList.toggle('hidden', !w));
+  ['btnDel','btnOneCard','btnOneCoa','btnOneLabel'].forEach(b => $(b).classList.toggle('hidden', !w));
   msg($('eMsg'), ''); updInches(); renderThumbs();
   $('eHistWrap').classList.add('hidden');
   show('vEdit');
@@ -923,6 +925,28 @@ function coasHtml(list, today) {
   }).join('');
   return [head, body];
 }
+// wall labels: small 2 x 2 in labels to put on the wall next to each work, 12 per letter sheet with light cut lines
+function labelsHtml(list) {
+  const head = `<style>@page { size: letter; margin: .5in; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:#111; }
+    .sheet { display:grid; grid-template-columns:repeat(3, 2in); grid-auto-rows:2in; gap:.25in; justify-content:center; }
+    .lb { width:2in; height:2in; box-sizing:border-box; padding:.15in .16in; border:.5pt dashed #c8c8c8; display:flex; flex-direction:column; overflow:hidden; break-inside:avoid; page-break-inside:avoid; }
+    .ar { font-size:8pt; color:#666; letter-spacing:.02em; }
+    .ti { font-size:12pt; font-weight:bold; line-height:1.2; margin-top:.05in; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .ti span { font-weight:normal; }
+    .ln { font-size:9pt; line-height:1.3; margin-top:.05in; color:#222; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .ft { margin-top:auto; display:flex; justify-content:space-between; align-items:baseline; }
+    .pr { font-size:11pt; font-weight:bold; } .sold { color:#c0392b; } .cd { font-size:6.5pt; color:#999; }</style>`;
+  const tech = w => { const al = artists.find(a => a.id === w.artist_id)?.lang || 'es'; return (al !== lang && w.technique_tr) ? w.technique_tr : (w.technique || ''); };
+  const sz = w => { const d = dims(w.height_cm, w.width_cm, w.depth_cm); if (!d.length) return ''; const c = d.map(fmtNum).join(' × ') + ' cm', i = d.map(inch).join(' × ') + ' in'; return unit === 'in' ? i + '<br>' + c : c + '<br>' + i; };
+  const label = w => `<div class="lb">${artistName(w.artist_id) ? `<div class="ar">${esc(artistName(w.artist_id))}</div>` : ''}
+    <div class="ti">${esc(w.title)}${w.year ? `<span>, ${w.year}</span>` : ''}</div>
+    ${tech(w) ? `<div class="ln">${esc(tech(w))}</div>` : ''}${sz(w) ? `<div class="ln">${sz(w)}</div>` : ''}
+    <div class="ft"><div class="pr">${w.status === 'sold' ? `<span class="sold">●</span> ${esc(t('st_sold'))}` : money(w.price_usd)}</div><div class="cd">${esc(w.code || '')}</div></div></div>`;
+  const pages = []; for (let i = 0; i < list.length; i += 12) pages.push(list.slice(i, i + 12));
+  return [head, pages.map((pg, i) => `<div class="sheet"${i < pages.length - 1 ? ' style="break-after:page;page-break-after:always"' : ''}>${pg.map(label).join('')}</div>`).join('')];
+}
+function printLabels(list) { if (!list.length) { alert(t('nothingsel')); return; } printWindow(...labelsHtml(list)); }
 function printCards(list) { if (!list.length) { alert(t('nothingsel')); return; } printWindow(...cardsHtml(list)); }
 async function printCoas(list) {
   if (!list.length) { alert(t('nothingsel')); return; }
@@ -1074,7 +1098,7 @@ function renderEntForm() {
   }
   if (curEnt === 'exhibitions') html += `<label>${t('pickworks')} <span id="pickCount"></span></label><div class="toolbar" style="margin:0 0 6px"><button type="button" id="pickAll">${t('pickall')}</button></div><div class="pick" id="exPick"></div>
     <div class="panel" style="margin-top:12px;padding:10px"><label style="margin-top:0">${t('exprint')}</label><select id="exPrintSel"></select>
-    <div class="toolbar" style="margin-top:8px"><button type="button" id="exPrCards">${t('printcards')}</button><button type="button" id="exPrCoas">${t('printcoas')}</button><button type="button" id="exPrList">${t('pricelist')}</button></div></div>`;
+    <div class="toolbar" style="margin-top:8px"><button type="button" id="exPrCards">${t('printcards')}</button><button type="button" id="exPrCoas">${t('printcoas')}</button><button type="button" id="exPrLabels">${t('printlabels')}</button><button type="button" id="exPrList">${t('pricelist')}</button></div></div>`;
   $('entForm').innerHTML = html;
   if (curEnt === 'exhibitions') {
     pickSel = new Set(entEditing ? works.filter(w => w.exh.includes(entEditing.id)).map(w => w.id) : []);
@@ -1084,6 +1108,7 @@ function renderEntForm() {
     $('exPick').onchange = e => { const id = e.target.value; e.target.checked ? pickSel.add(id) : pickSel.delete(id); e.target.closest('label').classList.toggle('on', e.target.checked); $('pickCount').textContent = `(${pickSel.size})`; renderExPrint(); };
     $('exPrCards').onclick = () => printCards(exPrintList());
     $('exPrCoas').onclick = () => printCoas(exPrintList());
+    $('exPrLabels').onclick = () => printLabels(exPrintList());
     $('exPrList').onclick = () => { const v = id => ($('f_' + id)?.value || '').trim();
       printPriceList(exPrintList(), { title: v('title') || 'Mira', venue: v('venue'), city: v('city'), start_date: v('start_date'), end_date: v('end_date') }); };
   }
@@ -1668,6 +1693,7 @@ $('btnSave').onclick = () => saveWork();
 $('btnDel').onclick = deleteWork;
 $('btnOneCard').onclick = () => editing && printCards([editing]);
 $('btnOneCoa').onclick = () => editing && printCoas([editing]);
+$('btnOneLabel').onclick = () => editing && printLabels([editing]);
 $('eArtist').onchange = () => fillWorkSelects(editing);
 $('eH').oninput = $('eW').oninput = $('eD').oninput = updInches;
 $('btnCam').onclick = () => $('eCam').click();
@@ -1687,6 +1713,7 @@ $('btnSelAll').onclick = () => { const f = filtered(); const all = f.length && f
 $('btnSelClear').onclick = () => { selected.clear(); renderList(); };
 $('btnCards').onclick = () => printCards(printList());
 $('btnCoas').onclick = () => printCoas(printList());
+$('btnLabels').onclick = () => printLabels(printList());
 $('btnList').onclick = () => printPriceList(printList());
 $('btnBulk').onclick = applyBulk;
 $('entTable').onclick = e => {
