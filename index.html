@@ -101,6 +101,7 @@
   <button data-nav="galleries" data-t="galleries" id="navGalleries" class="hidden"></button>
   <button data-nav="import" data-t="import"></button>
   <button data-nav="admins" data-t="admins" class="adm hidden"></button>
+  <button data-nav="usage" data-t="usage" class="adm hidden"></button>
   <button data-nav="team" data-t="team" id="navTeam" class="hidden"></button>
   <button data-nav="export" data-t="export"></button>
   <span class="sp"></span>
@@ -299,6 +300,13 @@
     <div class="toolbar" style="margin-top:10px"><button class="primary" id="btnTAdd" data-t="add"></button></div>
   </section>
 
+  <section id="vUsage" class="panel hidden" style="max-width:1000px">
+    <h2 data-t="usage"></h2>
+    <p class="muted" data-t="usagehelp"></p>
+    <div style="overflow-x:auto"><table id="uTable" style="margin-top:8px"></table></div>
+    <div id="uMsg" class="msg hidden"></div>
+  </section>
+
   <section id="vExport" class="panel hidden">
     <h2 data-t="exporthead"></h2>
     <p class="muted" data-t="exporthelp"></p>
@@ -342,7 +350,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const T = {
   es: { export:'Exportar', exporthead:'Exportar todos los datos', exporthelp:'Descarga un archivo ZIP con todas las obras, ediciones y ejemplares, clientes, lugares, exposiciones e historial (en hojas CSV que abren en Excel o Google Sheets, más una copia completa en JSON) y las fotos. Guárdalo como respaldo propio.', exportphotos:'Incluir fotos', exportrun:'Descargar ZIP', exporting:'Preparando…', exportphotosprog:'Descargando fotos', exportdone:'Listo: archivo descargado.', exportfail:'fotos no se pudieron descargar', email:'Correo', password:'Contraseña', signin:'Entrar', signup:'Crear cuenta', logout:'Salir', artists:'Artistas', import:'Importar',
-    works_t:'Obras', mainphoto:'Principal', makemain:'Usar como foto principal (fichas y certificados)',  ap_short:'P/A', venueplace:'Lugar (sede)',  cms:'Centímetros', rateset:'Tipo de cambio: pesos por 1 dólar (vacío = automático)', rateauto:'automático', ratemanual:'fijado a mano', rateclick:'(tocar para cambiar)',  copies:'Ejemplares', gencopies:'Generar ejemplares (1…tiraje + P/A)', copy:'Ejemplar', cst_available:'Disponible', cst_reserved:'Reservado', cst_sold:'Vendido', cst_gift:'Regalo', cst_artist:'Del artista', needsize:'Primero indica el tiraje y guarda la edición.',  hires:'Fotos en alta resolución (enlace o carpeta)', open:'Abrir', hiresfolder:'Carpeta de fotos en alta resolución', hireshint:'Carpeta general del artista: ', prints:'Reproducciones', manageprints:'Ver / editar reproducciones', savefirst:'Guarda la obra primero para agregar reproducciones.', noprints:'Sin reproducciones.', editions:'ediciones', edition1:'edición', pmedium:'Técnica de impresión / soporte', pedition:'Tiraje (ejemplares)', pap:'Pruebas de artista (P/A)', pprinted:'Impresos hasta hoy', psold:'Vendidos', pprinter:'Taller / impresor', pdate:'Fecha de impresión', back:'Volver', available_n:'disponibles', newedition:'Nueva edición', editedition:'Editar edición',  team:'Equipo', admins:'Admins', add:'Agregar', remove:'Quitar', you:'(tú)', owner_t:'(artista)', teamhelp:'Personas que pueden manejar tu cuenta: ven y editan solo tus obras, lugares, clientes y exposiciones. Agrega su correo; luego ellas crean su cuenta en la app con ese mismo correo.', adminshelp:'Los administradores ven y manejan todo, de todos los artistas. Agrega su correo; luego crean su cuenta en la app con ese correo.', takephoto:'Tomar foto', choosephotos:'Elegir fotos', newphoto:'nueva', pickworks:'Obras en esta exposición', pickall:'Todas / ninguna', exhibitions:'Exposiciones', places:'Lugares', clients:'Clientes',
+    works_t:'Obras', mainphoto:'Principal', makemain:'Usar como foto principal (fichas y certificados)',  ap_short:'P/A', venueplace:'Lugar (sede)',  cms:'Centímetros', rateset:'Tipo de cambio: pesos por 1 dólar (vacío = automático)', rateauto:'automático', ratemanual:'fijado a mano', rateclick:'(tocar para cambiar)',  copies:'Ejemplares', gencopies:'Generar ejemplares (1…tiraje + P/A)', copy:'Ejemplar', cst_available:'Disponible', cst_reserved:'Reservado', cst_sold:'Vendido', cst_gift:'Regalo', cst_artist:'Del artista', needsize:'Primero indica el tiraje y guarda la edición.',  hires:'Fotos en alta resolución (enlace o carpeta)', open:'Abrir', hiresfolder:'Carpeta de fotos en alta resolución', hireshint:'Carpeta general del artista: ', prints:'Reproducciones', manageprints:'Ver / editar reproducciones', savefirst:'Guarda la obra primero para agregar reproducciones.', noprints:'Sin reproducciones.', editions:'ediciones', edition1:'edición', pmedium:'Técnica de impresión / soporte', pedition:'Tiraje (ejemplares)', pap:'Pruebas de artista (P/A)', pprinted:'Impresos hasta hoy', psold:'Vendidos', pprinter:'Taller / impresor', pdate:'Fecha de impresión', back:'Volver', available_n:'disponibles', newedition:'Nueva edición', editedition:'Editar edición',  team:'Equipo', admins:'Admins', usage:'Uso', usagehelp:'Quién ha entrado a Mira y cuánto la usa. “Visto por última vez” y “Veces abierta” se registran desde el 9 de diciembre de 2026; antes de eso solo se sabe la fecha de inicio de sesión (la app mantiene la sesión abierta, así que esa fecha puede ser antigua aunque la persona la use a diario).', u_person:'Persona', u_role:'Papel', u_of:'De', u_acct:'Cuenta creada', u_signin:'Último inicio de sesión', u_seen:'Visto por última vez', u_opens:'Veces abierta', u_saves:'Obras guardadas', u_noacct:'Invitada, sin cuenta todavía', u_notyet:'aún no', r_admin:'admin', r_artist:'artista', r_helper:'ayudante', r_gallery:'galería', u_total:'{a} con cuenta · {s} vistas en los últimos 30 días · {n} invitadas sin cuenta', add:'Agregar', remove:'Quitar', you:'(tú)', owner_t:'(artista)', teamhelp:'Personas que pueden manejar tu cuenta: ven y editan solo tus obras, lugares, clientes y exposiciones. Agrega su correo; luego ellas crean su cuenta en la app con ese mismo correo.', adminshelp:'Los administradores ven y manejan todo, de todos los artistas. Agrega su correo; luego crean su cuenta en la app con ese correo.', takephoto:'Tomar foto', choosephotos:'Elegir fotos', newphoto:'nueva', pickworks:'Obras en esta exposición', pickall:'Todas / ninguna', exhibitions:'Exposiciones', places:'Lugares', clients:'Clientes',
     new:'+ Nueva obra', selectall:'Seleccionar todo', clearsel:'Quitar selección', printcards:'Fichas', printlabels:'Etiquetas', label1:'Etiqueta', printcoas:'Certificados', pricelist:'Lista de precios',
     artist:'Artista', title:'Título', year:'Año', code:'Código', technique:'Técnica', support:'Soporte',
     height:'Alto (cm)', width:'Ancho (cm)', depth:'Fondo (cm)', fheight:'Alto con marco (cm)', fwidth:'Ancho con marco (cm)', fdepth:'Fondo con marco (cm)',
@@ -370,7 +378,7 @@ const T = {
     importunmatched:'Fotos sin asignar', importerrs:'Con problemas', importlibfail:'No se pudo cargar el lector de hojas de cálculo. Revisa la conexión, o guarda la hoja como CSV.', importempty:'No encontré filas con datos en esa hoja.', importrow:'Fila',
     inches:'Pulgadas', unique:'Única' },
   en: { export:'Export', exporthead:'Export all data', exporthelp:'Downloads a ZIP file with all works, print editions and copies, clients, places, exhibitions and history (as CSV sheets that open in Excel or Google Sheets, plus a complete JSON copy) and the photos. Keep it as your own backup.', exportphotos:'Include photos', exportrun:'Download ZIP', exporting:'Preparing…', exportphotosprog:'Downloading photos', exportdone:'Done: file downloaded.', exportfail:'photos could not be downloaded', email:'Email', password:'Password', signin:'Sign in', signup:'Create account', logout:'Sign out', artists:'Artists', import:'Import',
-    works_t:'Works', mainphoto:'Main', makemain:'Use as main photo (cards and certificates)',  ap_short:'AP', venueplace:'Place (venue)',  cms:'Centimeters', rateset:'Exchange rate: pesos per 1 dollar (empty = automatic)', rateauto:'automatic', ratemanual:'set by hand', rateclick:'(tap to change)',  copies:'Copies', gencopies:'Create copies (1…edition + AP)', copy:'Copy', cst_available:'Available', cst_reserved:'Reserved', cst_sold:'Sold', cst_gift:'Gift', cst_artist:'Artist’s', needsize:'First enter the edition size and save the edition.',  hires:'High-res photos (link or folder)', open:'Open', hiresfolder:'High-res photos folder', hireshint:'Artist’s general folder: ', prints:'Prints', manageprints:'View / edit prints', savefirst:'Save the work first to add prints.', noprints:'No prints.', editions:'editions', edition1:'edition', pmedium:'Print technique / support', pedition:'Edition size', pap:'Artist’s proofs (AP)', pprinted:'Printed so far', psold:'Sold', pprinter:'Print studio', pdate:'Print date', back:'Back', available_n:'available', newedition:'New edition', editedition:'Edit edition',  team:'Team', admins:'Admins', add:'Add', remove:'Remove', you:'(you)', owner_t:'(artist)', teamhelp:'People who can manage your account: they see and edit only your works, places, clients and exhibitions. Add their email; then they create their account in the app with that same email.', adminshelp:'Admins see and manage everything, for every artist. Add their email; then they create their account in the app with that email.', takephoto:'Take photo', choosephotos:'Choose photos', newphoto:'new', pickworks:'Works in this exhibition', pickall:'All / none', exhibitions:'Exhibitions', places:'Places', clients:'Clients',
+    works_t:'Works', mainphoto:'Main', makemain:'Use as main photo (cards and certificates)',  ap_short:'AP', venueplace:'Place (venue)',  cms:'Centimeters', rateset:'Exchange rate: pesos per 1 dollar (empty = automatic)', rateauto:'automatic', ratemanual:'set by hand', rateclick:'(tap to change)',  copies:'Copies', gencopies:'Create copies (1…edition + AP)', copy:'Copy', cst_available:'Available', cst_reserved:'Reserved', cst_sold:'Sold', cst_gift:'Gift', cst_artist:'Artist’s', needsize:'First enter the edition size and save the edition.',  hires:'High-res photos (link or folder)', open:'Open', hiresfolder:'High-res photos folder', hireshint:'Artist’s general folder: ', prints:'Prints', manageprints:'View / edit prints', savefirst:'Save the work first to add prints.', noprints:'No prints.', editions:'editions', edition1:'edition', pmedium:'Print technique / support', pedition:'Edition size', pap:'Artist’s proofs (AP)', pprinted:'Printed so far', psold:'Sold', pprinter:'Print studio', pdate:'Print date', back:'Back', available_n:'available', newedition:'New edition', editedition:'Edit edition',  team:'Team', admins:'Admins', usage:'Usage', usagehelp:'Who has gotten into Mira and how much they use it. “Last seen” and “Times opened” are recorded from December 9, 2026; before that only the sign-in date is known (the app keeps people signed in, so that date can be old even if they use it daily).', u_person:'Person', u_role:'Role', u_of:'For', u_acct:'Account created', u_signin:'Last sign-in', u_seen:'Last seen', u_opens:'Times opened', u_saves:'Works saved', u_noacct:'Invited, no account yet', u_notyet:'not yet', r_admin:'admin', r_artist:'artist', r_helper:'helper', r_gallery:'gallery', u_total:'{a} with an account · {s} seen in the last 30 days · {n} invited without an account', add:'Add', remove:'Remove', you:'(you)', owner_t:'(artist)', teamhelp:'People who can manage your account: they see and edit only your works, places, clients and exhibitions. Add their email; then they create their account in the app with that same email.', adminshelp:'Admins see and manage everything, for every artist. Add their email; then they create their account in the app with that email.', takephoto:'Take photo', choosephotos:'Choose photos', newphoto:'new', pickworks:'Works in this exhibition', pickall:'All / none', exhibitions:'Exhibitions', places:'Places', clients:'Clients',
     new:'+ New work', selectall:'Select all', clearsel:'Clear', printcards:'Cards', printlabels:'Wall labels', label1:'Wall label', printcoas:'Certificates', pricelist:'Price list',
     artist:'Artist', title:'Title', year:'Year', code:'Code', technique:'Technique', support:'Support',
     height:'Height (cm)', width:'Width (cm)', depth:'Depth (cm)', fheight:'Framed height (cm)', fwidth:'Framed width (cm)', fdepth:'Framed depth (cm)',
@@ -465,7 +473,7 @@ function sizeText(w, withIn = true, framed = false) {
   if (!d.length) return '';
   return dimsTxt(d, withIn);
 }
-const VIEWS = ['vLogin','vNoLink','vList','vEdit','vEnt','vImport','vTeam','vPrints','vExport'];
+const VIEWS = ['vLogin','vNoLink','vList','vEdit','vEnt','vImport','vTeam','vPrints','vExport','vUsage'];
 function show(id) { VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id)); window.scrollTo(0,0); }
 function msg(el, text, isErr) { el.textContent = text; el.classList.toggle('err', !!isErr); el.classList.toggle('hidden', !text); }
 function setNav(name) { document.querySelectorAll('header [data-nav]').forEach(b => b.classList.toggle('cur', b.dataset.nav === name)); }
@@ -512,6 +520,7 @@ async function boot() {
 }
 async function enter(session) {
   me = session.user;
+  touch();
   const a = await sb.rpc('is_admin');
   isAdmin = !!a.data;
   $('hdr').classList.remove('hidden');
@@ -829,7 +838,7 @@ async function saveWork(stay = false) {
     const r = editing ? await sb.from('works').update(rec).eq('id', editing.id).select().single()
                       : await sb.from('works').insert(rec).select().single();
     if (r.error) throw r.error;
-    const w = r.data;
+    const w = r.data; touch(1);
     const want = [...$('eExhs').querySelectorAll('input:checked')].map(i => i.value);
     const had = editing?.exh || [];
     const add = want.filter(x => !had.includes(x)), del = had.filter(x => !want.includes(x));
@@ -1388,6 +1397,28 @@ async function runExport() {
   btn.disabled = false;
 }
 
+// ---------- usage tracking (admin report) ----------
+// records that this person opened the app / saved works; never blocks or breaks anything if it fails
+function touch(saves = 0) { if (me) sb.rpc('touch_activity', { p_saves: saves }).then(() => {}, () => {}); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') touch(); });
+async function goUsage() {
+  setNav('usage'); show('vUsage'); msg($('uMsg'), '…');
+  const r = await sb.rpc('usage_report');
+  if (r.error) { $('uTable').innerHTML = ''; msg($('uMsg'), r.error.message, true); return; }
+  msg($('uMsg'), '');
+  const rows = r.data || [];
+  const when = d => d ? `${fmtDate(d)} <span class="muted">${new Date(d).toLocaleTimeString(lang === 'es' ? 'es-MX' : 'en-US', { hour:'numeric', minute:'2-digit' })}</span>` : '';
+  const roleTxt = s => (s || '').split(', ').filter(Boolean).map(x => t('r_' + x)).join(', ');
+  const month = Date.now() - 30 * 864e5;
+  const withAcct = rows.filter(x => x.account_created).length, seen = rows.filter(x => x.last_seen && new Date(x.last_seen) > month).length;
+  $('uTable').innerHTML = `<tr><td colspan="8" class="muted">${esc(t('u_total').replace('{a}', withAcct).replace('{s}', seen).replace('{n}', rows.length - withAcct))}</td></tr>`
+    + `<tr>${['u_person','u_role','u_of','u_seen','u_opens','u_saves','u_signin','u_acct'].map(k => `<th>${t(k)}</th>`).join('')}</tr>`
+    + rows.map(x => `<tr><td>${esc(x.email)}${x.email === (me.email || '').toLowerCase() ? ` <span class="muted">${t('you')}</span>` : ''}</td><td>${esc(roleTxt(x.roles))}</td><td>${esc(x.belongs_to || '')}</td>`
+      + (x.account_created
+          ? `<td style="white-space:nowrap">${x.last_seen ? when(x.last_seen) : `<span class="muted">${t('u_notyet')}</span>`}</td><td style="text-align:right">${x.last_seen ? x.opens : ''}</td><td style="text-align:right">${x.last_seen ? x.saves : ''}</td><td style="white-space:nowrap">${when(x.last_sign_in)}</td><td style="white-space:nowrap">${fmtDate(x.account_created)}</td>`
+          : `<td colspan="5" class="muted">${t('u_noacct')}</td>`) + '</tr>').join('');
+}
+
 // ---------- team (artist helpers) and admins ----------
 async function goTeam(mode) {
   teamMode = mode; setNav(mode);
@@ -1647,6 +1678,7 @@ async function runImport() {
   }
   await loadAll();
   renderPreview();
+  if (n) touch(n);
   msg(out, t('importdone').replace('{n}', n) + (errs.length ? '\n' + t('importerrs') + ':\n' + errs.join('\n') : ''), errs.length > 0);
   $('btnIRun').disabled = false; $('iSheet').disabled = false;
 }
@@ -1685,6 +1717,7 @@ document.querySelectorAll('header [data-nav]').forEach(b => b.onclick = () => {
   const n = b.dataset.nav;
   if (n === 'team' || n === 'admins') { goTeam(n); return; }
   if (n === 'export') { goExport(); return; }
+  if (n === 'usage') { goUsage(); return; }
   if (n === 'works') goWorks(); else if (n === 'import') goImport(); else goEnt(n);
 });
 $('btnNew').onclick = () => openEdit(null);
